@@ -1,0 +1,277 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse WMS portfolio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Personal portfolio page for a warehouse management system (WMS) built with vanilla JavaScript, Supabase and Tailwind for a finished-goods store. Covers the problem, features, security design, architecture and results. Thai and English toggle. Resume or work sample page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: single column, wide ruled sections; facts first, detail below. Accent = safety amber on slate ink. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#14202e; --muted:#5b6878; --line:#dde2e9;
+  --accent:#b45309; --accent-soft:#fdf0dc; --ok:#0f766e;
+  --display:"Space Grotesk","Noto Sans Thai",system-ui,sans-serif;
+  --body:"Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1721; --surface:#16212e; --ink:#e8edf3; --muted:#93a1b2; --line:#26364a;
+  --accent:#f5a524; --accent-soft:#2b2214; --ok:#4fd1c5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1721; --surface:#16212e; --ink:#e8edf3; --muted:#93a1b2; --line:#26364a;
+  --accent:#f5a524; --accent-soft:#2b2214; --ok:#4fd1c5; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;
+  padding-block:0 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:920px;margin:0 auto;min-width:0}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0;font-size:14px;color:var(--muted)}
+.lang{display:flex;gap:4px}
+.lang button{font:inherit;font-size:13px;padding:4px 12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero{padding:40px 0 36px;border-bottom:2px solid var(--ink)}
+.kicker{font-family:var(--display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.hero h1{font-size:clamp(30px,6vw,52px);font-weight:700;margin:12px 0 16px;letter-spacing:-.02em}
+.hero p{max-width:60ch;color:var(--muted);font-size:18px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink)}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+h2{font-size:24px;margin-bottom:18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border:1px solid var(--line);background:var(--surface)}
+.fact{padding:18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.fact b{display:block;font-family:var(--display);font-size:30px;font-variant-numeric:tabular-nums;line-height:1.1}
+.fact span{font-size:13px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.cols>*{min-width:0}
+p{margin:0 0 12px}
+.lead{max-width:68ch}
+ul.tight{margin:0;padding-left:20px}
+ul.tight li{margin-bottom:6px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.feat article{background:var(--surface);border:1px solid var(--line);padding:18px}
+.feat h3{font-size:17px;margin-bottom:6px}
+.feat p{font-size:14.5px;color:var(--muted);margin:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;background:var(--accent-soft);color:var(--accent);margin-bottom:8px}
+.arch{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:stretch;gap:0;margin-top:8px}
+.arch>*{min-width:0}
+.box{background:var(--surface);border:1px solid var(--line);padding:14px;font-size:14px}
+.box b{display:block;font-family:var(--display);margin-bottom:4px}
+.box span{color:var(--muted);font-size:13px}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700}
+.stack{display:flex;flex-wrap:wrap;gap:8px}
+.stack span{border:1px solid var(--line);background:var(--surface);padding:4px 12px;font-size:14px}
+.callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 18px;font-size:15px}
+.ph{border:1px dashed var(--muted);padding:28px;text-align:center;color:var(--muted);font-size:14px;background:var(--surface)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.mock{background:var(--surface);border:1px solid var(--line);padding:12px;font-size:12px;min-width:0}
+.mock h4{margin:0 0 10px;font-family:var(--display);font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.mock h4 span{color:var(--muted);font-weight:400}
+.srch{border:1px solid var(--line);padding:5px 8px;color:var(--muted);margin-bottom:8px}
+.grid8{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.cell{aspect-ratio:1;border:1px solid var(--line);font-size:8px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.cell.f{background:var(--ok);color:#fff;border-color:var(--ok)}
+.cell.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cell.hit{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:10px;margin-top:8px;color:var(--muted);font-size:11px}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:4px;border:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row div{min-width:0;flex:1}
+.row small{display:block;color:var(--muted);font-size:11px}
+.pill{font-size:10px;font-weight:600;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.pill.o{color:var(--accent)}.pill.d{color:var(--ok)}
+.note{font-size:13px;color:var(--muted);margin:0 0 12px}
+footer{padding-top:32px;font-size:14px;color:var(--muted)}
+[data-l]{display:none}
+:root[lang="th"] [data-l="th"], :root[lang="en"] [data-l="en"]{display:revert}
+@media (max-width:640px){
+  .cols{grid-template-columns:1fr}
+  .arch{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg);padding:4px 0}
+  .hero p{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <span>Portfolio · Piyanat Sangted</span>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="bt-th" aria-pressed="true" onclick="setLang('th')">TH</button>
+      <button id="bt-en" aria-pressed="false" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="kicker">Warehouse Management System</div>
+    <h1 data-l="th">ระบบจัดการคลังสินค้าสำเร็จรูป ที่ผมออกแบบและพัฒนาเองทั้งระบบ</h1>
+    <h1 data-l="en">A finished-goods warehouse system I designed and built end to end</h1>
+    <p data-l="th">เว็บแอปที่ใช้งานจริงในคลังสินค้าสำเร็จรูปของโรงงานบรรจุภัณฑ์ ช่วยให้พนักงานหาตำแหน่งสินค้า แจ้งปัญหาหน้างาน เช็คงานเศษ และให้หัวหน้าสั่งงานผ่านใบติดต่องาน ใช้ได้บนมือถือ 4 ภาษา</p>
+    <p data-l="en">A web app used daily in the finished-goods store of a packaging plant. Staff find item locations, report problems, log scrap checks, and supervisors issue job notices. Mobile-first, four languages.</p>
+    <div class="meta">
+      <span><b data-l="th">บทบาท</b><b data-l="en">Role</b> · <span data-l="th">ผู้พัฒนาและผู้ดูแลระบบ (คนเดียว)</span><span data-l="en">Sole developer and maintainer</span></span>
+      <span><b data-l="th">ผู้ใช้</b><b data-l="en">Users</b> · <span data-l="th">พนักงานและหัวหน้างานคลัง</span><span data-l="en">Store staff and supervisors</span></span>
+      <span><b>2026</b></span>
+    </div>
+  </header>
+
+  <section>
+    <h2 data-l="th">ภาพรวมในตัวเลข</h2><h2 data-l="en">At a glance</h2>
+    <div class="facts">
+      <div class="fact"><b>97</b><span data-l="th">ช่องเก็บ (location) ในแผนผัง</span><span data-l="en">storage locations mapped</span></div>
+      <div class="fact"><b>650+</b><span data-l="th">รหัสสินค้าในฐานข้อมูล</span><span data-l="en">items in the master data</span></div>
+      <div class="fact"><b>4</b><span data-l="th">ภาษา: ไทย อังกฤษ จีน พม่า</span><span data-l="en">languages: TH, EN, ZH, MM</span></div>
+      <div class="fact"><b>3</b><span data-l="th">ธีมหน้าจอ</span><span data-l="en">UI themes</span></div>
+      <div class="fact"><b>0</b><span data-l="th">เฟรมเวิร์กฝั่งหน้าเว็บ</span><span data-l="en">front-end frameworks</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-l="th">โจทย์ที่แก้</h2><h2 data-l="en">The problem</h2>
+    <div class="cols">
+      <div>
+        <p data-l="th">เดิมการหาตำแหน่งสินค้าและแจ้งปัญหาในคลังใช้รายงานแบบตาราง ต้องเปิดหลายหน้า ไม่เหมาะกับการใช้ยืนหน้างานบนมือถือ และไม่มีการแยกสิทธิ์ว่าใครทำอะไรได้</p>
+        <p data-l="en">Finding item locations and reporting problems used spreadsheet-style reports: several pages, poor on a phone while standing in the aisle, and no separation of who may do what.</p>
+      </div>
+      <div>
+        <ul class="tight" data-l="th">
+          <li>ค้นหาสินค้าแล้วเห็นตำแหน่งทันทีบนแผนผัง</li>
+          <li>แจ้งปัญหาช่องเก็บได้ในไม่กี่แตะ</li>
+          <li>งานของหัวหน้า (ปิดเคส สั่งงาน) ต้องมีสิทธิ์ตรวจสอบได้</li>
+          <li>พนักงานหลายสัญชาติต้องอ่านเข้าใจ</li>
+        </ul>
+        <ul class="tight" data-l="en">
+          <li>Search an item and see its location on the map at once</li>
+          <li>Report a location problem in a few taps</li>
+          <li>Supervisor actions (closing cases, issuing notices) need verified permissions</li>
+          <li>A multi-national workforce needs to read it in their own language</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-l="th">ฟีเจอร์หลัก</h2><h2 data-l="en">Key features</h2>
+    <div class="feat">
+      <article><span class="tag">Layout</span><h3 data-l="th">แผนผังคลังและค้นหาสินค้า</h3><h3 data-l="en">Store map and item search</h3>
+        <p data-l="th">แผนผัง 2D/3D แสดงสถานะช่อง (ว่าง/บางส่วน/เต็ม) รองรับการบีบนิ้วซูมบนมือถือ และเชื่อมกับข้อมูลสินค้า</p>
+        <p data-l="en">2D/3D map showing location status (empty / partial / full), pinch-to-zoom on phones, linked to item data.</p></article>
+      <article><span class="tag">Issues</span><h3 data-l="th">แจ้งปัญหาประจำช่อง</h3><h3 data-l="en">Per-location issue reports</h3>
+        <p data-l="th">แจ้งว่าตำแหน่งไม่ตรง ถุงผิดสี หรืออื่น ๆ หัวหน้าปิดเคสได้เท่านั้น เก็บประวัติครบ</p>
+        <p data-l="en">Report a wrong location, wrong bag colour or other issues. Only supervisors can close a case; full history kept.</p></article>
+      <article><span class="tag">Scrap</span><h3 data-l="th">เช็คงานเศษและสถิติ Repack</h3><h3 data-l="en">Scrap checks and repack stats</h3>
+        <p data-l="th">บันทึกจำนวนถุง ชิ้น และผลตรวจต่อรหัสสินค้า ดูยอดล่าสุดและสถิติย้อนหลัง</p>
+        <p data-l="en">Log bags, pieces and results per item; see the latest balance and history.</p></article>
+      <article><span class="tag">Notices</span><h3 data-l="th">ใบติดต่องาน</h3><h3 data-l="en">Job notices</h3>
+        <p data-l="th">หัวหน้าสร้างใบงานพร้อมรูปเอกสาร ผูกกับสินค้าและลูกค้า ติดตามสถานะ เปิด/ปิดงาน และเตือนที่ช่องของสินค้านั้น</p>
+        <p data-l="en">Supervisors create notices with photos, tied to items and customers, track open/done status, and warnings appear on the related locations.</p></article>
+      <article><span class="tag">Data</span><h3 data-l="th">ฐานข้อมูลสินค้าพร้อมรูปและ WI</h3><h3 data-l="en">Item database with images and WI</h3>
+        <p data-l="th">รูปสินค้า รูป QR และเอกสารวิธีปฏิบัติงาน (WI) ส่งออกเป็น PDF ได้</p>
+        <p data-l="en">Item photos, QR images and work instructions, exportable to PDF.</p></article>
+      <article><span class="tag">Sync</span><h3 data-l="th">ซิงก์จาก Google Sheets อัตโนมัติ</h3><h3 data-l="en">Automatic Google Sheets sync</h3>
+        <p data-l="th">ข้อมูลช่องเก็บและสินค้าที่ทีมดูแลในชีตถูกส่งเข้าฐานข้อมูลผ่าน Apps Script โดยไม่ต้องกรอกซ้ำ</p>
+        <p data-l="en">Location and item data the team keeps in Sheets flows into the database through Apps Script, with no double entry.</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-l="th">ความปลอดภัย: จุดที่ผมให้ความสำคัญ</h2><h2 data-l="en">Security design</h2>
+    <p class="lead" data-l="th">ฐานข้อมูลเปิดให้เบราว์เซอร์เรียกโดยตรง จึงออกแบบให้ฝั่งฐานข้อมูลเป็นผู้ตัดสินสิทธิ์ ไม่ใช่หน้าเว็บ</p>
+    <p class="lead" data-l="en">The database is called straight from the browser, so the database, not the page, decides who may do what.</p>
+    <div class="cols">
+      <ul class="tight" data-l="th">
+        <li>เปิด Row Level Security ทุกตาราง ตารางหลักอ่านได้อย่างเดียวจากหน้าเว็บ</li>
+        <li>การเขียนข้อมูลทำผ่านฟังก์ชันฐานข้อมูลที่ตรวจสิทธิ์ทุกครั้ง</li>
+        <li>ล็อกอินด้วยรหัสพนักงาน + PIN เก็บแบบ bcrypt ผิด 5 ครั้งล็อก 15 นาที</li>
+        <li>Session หมดอายุเมื่อไม่ใช้ 60 นาที หรือครบ 12 ชั่วโมง เก็บเป็นค่า hash</li>
+      </ul>
+      <ul class="tight" data-l="th">
+        <li>แยกสิทธิ์ พนักงาน / หัวหน้า / ผู้จัดการ</li>
+        <li>อัปโหลดรูปผ่าน Edge Function ที่ตรวจ token ชนิดไฟล์ และขนาดก่อน</li>
+        <li>ซิงก์จากชีตด้วยรหัสลับที่เก็บฝั่งเซิร์ฟเวอร์ ไม่อยู่ในโค้ดหน้าเว็บ</li>
+        <li>ลบระบบที่ไม่ใช้งานออก ลดพื้นที่เสี่ยง</li>
+      </ul>
+      <ul class="tight" data-l="en">
+        <li>Row Level Security on every table; core tables are read-only from the browser</li>
+        <li>Writes go through database functions that check permission each time</li>
+        <li>Staff ID + PIN login, bcrypt-hashed, locked for 15 minutes after 5 misses</li>
+        <li>Sessions expire after 60 minutes idle or 12 hours, stored as hashes</li>
+      </ul>
+      <ul class="tight" data-l="en">
+        <li>Three roles: staff, supervisor, manager</li>
+        <li>Image uploads go through an Edge Function that checks token, file type and size</li>
+        <li>Sheet sync uses a server-side secret that is never in page code</li>
+        <li>Removed unused modules to shrink the attack surface</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-l="th">สถาปัตยกรรม</h2><h2 data-l="en">Architecture</h2>
+    <div class="arch">
+      <div class="box"><b>Browser</b><span>HTML · Vanilla JS · Tailwind (CDN)<br>menu · layout · notices</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="box"><b>Supabase</b><span>Postgres + RLS · RPC functions<br>Storage · Edge Function</span></div>
+      <div class="arrow" aria-hidden="true">←</div>
+      <div class="box"><b>Google Sheets</b><span>Apps Script sync<br>(secret-guarded)</span></div>
+    </div>
+    <p style="margin-top:16px" class="lead" data-l="th">เลือก Vanilla JS โดยตั้งใจ: ไม่มีขั้นตอน build โฮสต์เป็นไฟล์นิ่งได้ทุกที่ และให้ทีมอื่นแก้ไขได้ง่าย</p>
+    <p style="margin-top:16px" class="lead" data-l="en">Vanilla JS was a deliberate choice: no build step, hostable as static files anywhere, easy for others to maintain.</p>
+    <div class="stack" style="margin-top:12px">
+      <span>HTML5</span><span>JavaScript</span><span>Tailwind CSS</span><span>Supabase (Postgres, RLS, Storage, Edge Functions)</span><span>PL/pgSQL</span><span>Google Apps Script</span><span>SheetJS</span><span>i18n</span>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-l="th">การออกแบบ</h2><h2 data-l="en">Design</h2>
+    <p class="lead" data-l="th">สไตล์กระจกโปร่งแสง (glassmorphism) ควบคุมด้วย CSS variables รองรับธีมสว่าง มืด และโทนแดง-ทองของบริษัท ปรับเลย์เอาต์ให้ใช้ได้ทั้งมือถือและจอคอม</p>
+    <p class="lead" data-l="en">Glassmorphism styling driven by CSS variables, with light, dark and a company red-gold theme. Layouts adapt from phone to desktop.</p>
+    <p class="note" data-l="th">ภาพจำลองหน้าจอด้วยข้อมูลสมมติ ไม่ใช่ข้อมูลจริงของบริษัทหรือลูกค้า</p>
+    <p class="note" data-l="en">Illustrative screens built with sample data. No real company, customer or staff data.</p>
+    <div class="shots">
+      <div class="mock"><h4>Store map <span>Zone A</span></h4><div class="srch">⌕ ITEM-0421</div><div class="grid8" id="m1"></div><div class="legend"><span><i style="background:var(--ok)"></i>Full</span><span><i style="background:var(--accent)"></i>Partial</span><span><i></i>Empty</span></div></div>
+      
+      <div class="mock"><h4>Job notices <span>3 open</span></h4><div class="row"><div>Label change on bag<small>CUST-A · ITEM-0421 · 2 photos</small></div><span class="pill o">In progress</span></div><div class="row"><div>Hold lot for re-check<small>CUST-B · ITEM-0187</small></div><span class="pill o">In progress</span></div><div class="row"><div>Packing spec update<small>CUST-C · ITEM-0733 · 1 photo</small></div><span class="pill d">Done</span></div></div>
+      
+      <div class="mock"><h4>Issue reports <span>Zone A</span></h4><div class="row"><div>A-03 · Location mismatch<small>Reported by staff · 10:12</small></div><span class="pill o">Pending</span></div><div class="row"><div>A-11 · Wrong bag colour<small>Reported by staff · 09:40</small></div><span class="pill o">Pending</span></div><div class="row"><div>A-07 · Other<small>Closed by supervisor</small></div><span class="pill d">Resolved</span></div></div>
+      
+    </div>
+  </section>
+
+  <section>
+    <h2 data-l="th">สิ่งที่ผมได้เรียนรู้และลงมือทำ</h2><h2 data-l="en">What I did and learned</h2>
+    <ul class="tight" data-l="th">
+      <li>วิเคราะห์ปัญหาหน้างานจริง แล้วแปลงเป็นระบบที่พนักงานใช้ได้เอง</li>
+      <li>ออกแบบฐานข้อมูลและนโยบายสิทธิ์ และตรวจสอบช่องโหว่ของระบบเดิมแล้วปิดทีละจุด</li>
+      <li>ย้ายระบบรายงานเดิมมาเป็นเว็บแอปเดียว ลดหน้าจอที่ต้องใช้</li>
+      <li>ดูแลระบบต่อเนื่อง: ปรับตามคำขอของหัวหน้าและพนักงาน</li>
+    </ul>
+    <ul class="tight" data-l="en">
+      <li>Turned real floor problems into a tool staff can use unaided</li>
+      <li>Designed the schema and permission policies, audited the earlier setup and closed gaps one by one</li>
+      <li>Replaced a set of reports with a single web app, cutting the screens people need</li>
+      <li>Maintained it continuously from supervisor and staff feedback</li>
+    </ul>
+  </section>
+
+  <section style="border-bottom:0">
+    <div class="callout" data-l="th">ภาพในหน้านี้เป็นภาพจำลองด้วยข้อมูลสมมติ ไม่ได้นำภาพหรือข้อมูลจริงของบริษัทมาแสดง</div>
+    <div class="callout" data-l="en">Screens on this page are illustrations with sample data. No real company images or data are shown.</div>
+    <footer>
+      <p><b>Mr. Piyanat Sangted</b> · หัวหน้าสโตร์ / Store Leader</p>
+      <p>totopiyanat01@gmail.com · 063-834-6991</p>
+    </footer>
+  </section>
+</div>
+
+<script>
+function setLang(l){
+  document.documentElement.lang = l;
+  document.getElementById('bt-th').setAttribute('aria-pressed', l==='th');
+  document.getElementById('bt-en').setAttribute('aria-pressed', l==='en');
+  try{localStorage.setItem('pf_lang', l)}catch(e){}
+}
+(function(){var s='fppfpfpfppfpefpfpfffpfpfpfpfpfppfefpfpfpfpfppfpfpfpfpfppfpfpfpfpfpffpf'.length,h=document.getElementById('m1');if(!h)return;var st='fpe fpfe pfef pepe fepp fefe pfpe efpe'.replace(/ /g,'').split('');var k=0;for(var r=0;r<4;r++)for(var c=0;c<8;c++){var d=document.createElement('div');var t=st[(r*8+c)%st.length];d.className='cell'+(t==='f'?' f':t==='p'?' p':'')+(r===1&&c===4?' hit':'');d.textContent='A-'+String(++k).padStart(2,'0');h.appendChild(d)}})();
+var saved='th'; try{saved=localStorage.getItem('pf_lang')||'th'}catch(e){}
+setLang(saved);
+</script>
+</html>
